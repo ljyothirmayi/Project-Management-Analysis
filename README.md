@@ -171,27 +171,6 @@ This dashboard helps organizations:
 ---
 
 ## 👤 About Me
-
-I am a **Data Analyst** with experience in SQL, Power BI, Excel, and Python, focused on transforming data into actionable insights.
-
-* Skilled in data analysis, dashboard development, and KPI reporting
-* Passionate about solving business problems using data
-* Experienced in working with real-world and simulated datasets
-
----
-
-## 🔗 Project Assets
-
-* Power BI Dashboard (`.pbix`)
-* Dataset (`.xlsx / .csv`)
-* SQL Scripts (Data Analysis)
-
----
-
-
----
-
-## 👤 About Me
 Jyothirmayi Lakumarapu — Data Analyst | SQL · Power BI · Python · Excel · AI Tools
 
 Data Analyst skilled in transforming raw data into actionable business insights using SQL, Power BI, and Python.
