@@ -23,7 +23,7 @@ The solution provides actionable insights into **cost efficiency, benefit realiz
 
 The dataset is a **simulated real-world project management dataset** representing multiple business scenarios.
 
-### 🔹 Key Attributes:
+### 🔹 Attributes:
 
 * Project Details: Name, Type, Description
 * Organizational Data: Department, Region, Manager
@@ -148,16 +148,6 @@ Project-Management-Dashboard/
 ├── XL/                    # Dataset files
 ├── README.md
 ```
-
----
-
-## 🚀 How to Use
-
-1. Download the `.pbix` file
-2. Open using **Power BI Desktop**
-3. Use filters and visuals to explore insights
-
----
 
 ## 📌 Business Impact
 
