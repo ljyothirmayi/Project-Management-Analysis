@@ -42,6 +42,7 @@ If the dashboard and the SQL results differ, go by the SQL results.
 - The Cost Reduction card shows $110.28M; the total in the data is $194.6M.
 - "Project Benefits Per Year" shows project counts, not benefit amounts.
 - "Overall Completion" shows 16.59, which is not a completion percentage.
+- Completion by phase in the screenshot (85% to 94%) does not match the full data (83% to 92%).
 
 ## Key SQL Queries
 
