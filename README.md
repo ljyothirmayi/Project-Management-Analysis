@@ -1,174 +1,124 @@
-# 📊 Project Management Analysis
----
+# Project Management Analysis | SQL Server + Power BI
 
-## 📌 Project Overview
+In this project I analysed a simulated dataset of 99 business projects (2021 to 2025) using SQL Server and Power BI, to see where the money goes and how projects are progressing.
 
-This project presents an interactive **Project Management Dashboard** developed using Power BI to analyze and monitor project performance across multiple business dimensions.
+![Dashboard](Power%20BI/Dashboard.png)
 
-The solution provides actionable insights into **cost efficiency, benefit realization, project completion, and operational performance** across departments and regions. It enables stakeholders to gain a centralized view of project health, identify inefficiencies, and make **data-driven strategic decisions**.
+## What I wanted to find out
 
----
+1. How much do the projects cost, and what benefit do they bring?
+2. How many are completed, in progress, on hold or cancelled?
+3. Which departments give the best return?
+4. How does completion differ between phases?
 
-## 🎯 Business Objectives
+## What I found
 
-* Monitor project lifecycle and evaluate completion performance across phases
-* Analyze **cost vs benefit** to assess profitability and return on investment (ROI)
-* Identify high-performing and underperforming projects
-* Track project status distribution for operational visibility
-* Enable data-driven decision-making and performance optimization
+| Area | Finding |
+|---|---|
+| Overall | $411.5M cost, $874.0M expected benefit, $462.5M net |
+| Status | Only **30 of 99 projects are completed**; 27 are cancelled, 25 in progress and 17 on hold |
+| Cancelled work | Cancelled projects account for $116.8M of cost and $239.4M of expected benefit |
+| Completed work | Completed projects: $126.9M cost, $265.8M benefit |
+| Departments | Warehouse has the best return (127%), Admin & BI the lowest (96%) |
+| Phases | Average completion is highest in Plan (91.8%) and lowest in Implement (83.4%) |
 
----
+## What I would suggest
 
-## 📂 Dataset Description
+1. **Find out why 27% of projects are cancelled**, many of them late (81% complete on average).
+2. **Review the 17 projects on hold** and restart or close them.
+3. **Report expected and achieved benefit separately**, so cancelled projects are not counted as gains.
 
-The dataset is a **simulated real-world project management dataset** representing multiple business scenarios.
+The benefit figures are estimates in the data. It does not record the benefit actually achieved or why projects were cancelled.
 
-### 🔹 Attributes:
+## Dashboard
 
-* Project Details: Name, Type, Description
-* Organizational Data: Department, Region, Manager
-* Financial Metrics: Project Cost, Project Benefit
-* Performance Metrics: Status, Completion Percentage
-* Lifecycle Stages: Phase (Explore → Measure)
-* Time Dimensions: Year & Month
+Built in Power BI: [`Power BI/ProjectManagementDashboard.pbix`](Power%20BI/ProjectManagementDashboard.pbix).
 
----
+### Things I still need to fix
 
-## 🛠️ Tools & Technologies
+If the dashboard and the SQL results differ, go by the SQL results.
 
-* **Power BI** → Dashboard development & visualization
-* **SQL** → Data extraction, aggregation, and analysis
-* **Excel** → Data storage and preprocessing
-* **Power Query** → Data cleaning and transformation
-* **DAX** → KPI calculations and measures
+- The Process Improvement and Income Generation cards show $219.25M, which is the Working Capital total. They should be $222.2M and $237.9M.
+- The Cost Reduction card shows $110.28M; the total in the data is $194.6M.
+- "Project Benefits Per Year" shows project counts, not benefit amounts.
+- "Overall Completion" shows 16.59, which is not a completion percentage.
 
----
-
-## 📊 Dashboard Pages
-
-### 🔹 1. Executive Overview
-
-* KPI Cards (Cost, Benefit, Net Performance)
-* Project status distribution
-* High-level performance metrics
-
-### 🔹 2. Phase Analysis
-
-* Completion rate across project phases
-* Lifecycle tracking from Explore → Measure
-
-### 🔹 3. Financial Analysis
-
-* Cost vs Benefit comparison
-* Profitability and ROI insights
-
-### 🔹 4. Time-Based Analysis
-
-* Year-wise project trends
-* Growth and performance patterns over time
-
-### 🔹 5. Detailed Project View
-
-* Project-level breakdown
-* Department, status, and completion tracking
-
----
-
-## 📊 Key Features
-
-* Interactive KPI dashboards
-* Dynamic filtering (Year, Status, Department)
-* Phase-wise performance tracking
-* Cost vs Benefit analysis
-* Drill-down capabilities for detailed insights
-
----
-
-## 🧠 Key SQL Queries
+## Key SQL Queries
 
 ```sql
--- Project Status Distribution
-SELECT status, COUNT(*) AS total_projects
-FROM projects
-GROUP BY status;
+-- Projects and completion by status
+SELECT status, COUNT(*) AS total_projects,
+       CAST(AVG(1.0 * completion_percentage) AS decimal(5, 1)) AS avg_completion
+FROM dbo.projects
+GROUP BY status
+ORDER BY total_projects DESC;
 
--- Cost vs Benefit Analysis
-SELECT 
-    SUM(project_cost) AS total_cost,
-    SUM(project_benefit) AS total_benefit,
-    SUM(project_benefit - project_cost) AS net_profit
-FROM projects;
-
--- Phase-wise Completion Analysis
-SELECT 
-    phase,
-    ROUND(AVG(completion_percentage), 2) AS avg_completion
-FROM projects
-GROUP BY phase;
-
--- Year-wise Performance
-SELECT 
-    YEAR(start_date) AS year,
-    COUNT(*) AS total_projects,
-    SUM(project_benefit) AS total_benefit
-FROM projects
-GROUP BY YEAR(start_date);
-
--- Top Performing Projects
-SELECT 
-    project_name,
-    project_benefit
-FROM projects
-ORDER BY project_benefit DESC
-LIMIT 5;
+-- Return by department
+SELECT department,
+       CAST(100 * SUM(project_benefit - project_cost) / SUM(project_cost) AS decimal(6, 1)) AS roi_pct
+FROM dbo.projects
+GROUP BY department
+ORDER BY roi_pct DESC;
 ```
 
----
+All queries are in [`SQL/project_analysis.sql`](SQL/project_analysis.sql).
 
-## 📈 Key Insights
+## How to Run
 
-* Identified departments contributing to **maximum profitability and business value**
-* Detected projects with **high cost but low returns**, indicating inefficiencies
-* Observed higher completion rates in advanced project phases
-* Identified workload concentration in **In-Progress projects**
-* Analyzed year-wise trends for better forecasting and planning
-* Highlighted underperforming projects for **risk mitigation and optimization**
+You need Git, SQL Server (the free Express edition works) and Power BI Desktop. Type these in PowerShell, one at a time.
 
----
+**Step 1: Download the project**
 
-## 📁 Folder Structure
+```powershell
+git clone https://github.com/jyothirmayiL-insights/Project-Management-Analysis.git C:\Users\Public\Project-Management-Analysis
+cd C:\Users\Public\Project-Management-Analysis
+```
+
+**Step 2: Create the database** (first time only)
+
+```powershell
+sqlcmd -S .\SQLEXPRESS -E -C -Q "CREATE DATABASE ProjectManagement"
+```
+
+**Step 3: Load the data**
+
+```powershell
+$env:DataPath = "$PWD\XL"
+sqlcmd -S .\SQLEXPRESS -E -C -d ProjectManagement -b -i SQL\01_load.sql
+```
+
+No message means it worked.
+
+**Step 4: See the results**
+
+```powershell
+sqlcmd -S .\SQLEXPRESS -E -C -d ProjectManagement -W -i SQL\project_analysis.sql
+```
+
+**Step 5: Open the dashboard:** double-click `Power BI\ProjectManagementDashboard.pbix`.
+
+## Project Structure
 
 ```
-Project-Management-Dashboard/
-│
-├── Images/                # Dashboard screenshots
-├── Power BI/              # .pbix file
-├── SQL/                   # SQL queries
+Project-Management-Analysis/
+├── Images/                 dashboard image
+├── Power BI/               dashboard file and screenshot
+├── SQL/
+│   ├── 01_load.sql         table and data loading
 │   └── project_analysis.sql
-├── XL/                    # Dataset files
-├── README.md
+├── XL/                     dataset (CSV)
+└── README.md
 ```
 
-## 📌 Business Impact
+## Tools
 
-This dashboard helps organizations:
-
-* Improve **project visibility and governance**
-* Optimize **cost and resource allocation**
-* Enhance **decision-making efficiency**
-* Identify performance gaps and improvement opportunities
+SQL Server (T-SQL), Power BI (Power Query, DAX), Excel/CSV.
 
 ---
 
-## 👤 About Me
-Jyothirmayi Lakumarapu — Data Analyst | SQL · Power BI · Python · Excel · AI Tools
+## About Me
 
-Data Analyst skilled in transforming raw data into actionable business insights using SQL, Power BI, and Python.
-Experienced in building end-to-end analytical solutions, from data preparation to interactive dashboards and advanced DAX-driven insights.
+I'm Jyothirmayi Lakumarapu, a data analyst. I work with SQL, Power BI, Python and Excel, and I like using data to answer practical business questions.
 
-Actively leveraging AI tools and automation to accelerate analysis, improve efficiency, and deliver scalable data solutions.
-
-Focused on solving real-world business problems and enabling data-driven decision-making.
-
-🔗 LinkedIn: https://www.linkedin.com/in/jyothirmayi-lakumarapu-88a96a3ab/
-📧 Email: jyothirmayilakumarapu@gmail.com
+LinkedIn: https://www.linkedin.com/in/jyothirmayi-lakumarapu-88a96a3ab/  
+Email: jyothirmayilakumarapu@gmail.com
