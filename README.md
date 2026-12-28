@@ -1,6 +1,6 @@
-# Project Management Analysis | SQL Server + Power BI
+# Project Management Analysis | SQL + Power BI
 
-In this project I analysed a simulated dataset of 99 business projects (2021 to 2025) using SQL Server and Power BI, to see where the money goes and how projects are progressing.
+In this project I analysed a simulated dataset of 99 business projects (2021 to 2025) using SQL and Power BI, to see where the money goes and how projects are progressing.
 
 ![Dashboard](Power%20BI/Dashboard.png)
 
